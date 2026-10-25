@@ -8,7 +8,6 @@ globals = {
     "SLASH_XALSAUTOMAC1",
     "SLASH_XALSAUTOMAC2",
     "SlashCmdList",
-    "StaticPopupDialogs", -- a real mutable table addons add popup entries to
 }
 
 read_globals = {
@@ -62,6 +61,6 @@ read_globals = {
     "RaidWarningFrame",
     "Settings",
     "InterfaceOptions_AddCategory",
-    "StaticPopup_Show",
     "MacroPopupFrame",
+    "IsControlKeyDown",
 }
