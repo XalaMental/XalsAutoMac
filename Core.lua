@@ -247,6 +247,7 @@ local function AttachAutocomplete(editBox, panelFrame, getCandidates, onSelect, 
                 row:SetPoint("LEFT", listFrame, "LEFT", 4, 0)
                 row:SetPoint("RIGHT", listFrame, "RIGHT", -4, 0)
                 local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+                label:SetFont(Brand.BODY_FONT_PATH, 12, "")
                 label:SetPoint("LEFT", row, "LEFT", 6, 0)
                 label:SetJustifyH("LEFT")
                 row.label = label
@@ -627,6 +628,7 @@ frame.title = Brand.Title(frame, "Xal's AutoMac", 22, "TOP", frame, "TOP", 0, -2
 Brand.DrawHeaderDivider(frame, Brand.SAFE_MARGIN, 46, FRAME_WIDTH - Brand.SAFE_MARGIN * 2)
 
 local statusText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+statusText:SetFont(Brand.BODY_FONT_PATH, 12, "")
 statusText:SetPoint("TOP", frame, "TOP", 0, -58)
 statusText:SetWidth(300)
 statusText:SetJustifyH("CENTER")
@@ -733,7 +735,7 @@ local function ReskinMacroFrame()
             local fs = widget.GetFontString and widget:GetFontString()
             if fs then
                 fs:SetFont(Brand.BODY_FONT_PATH, 13, "")
-                fs:SetTextColor(Brand.ACCENT[1], Brand.ACCENT[2], Brand.ACCENT[3])
+                fs:SetTextColor(Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3])
             end
         end
     end)
@@ -742,7 +744,7 @@ local function ReskinMacroFrame()
             local fs = tab.Text or (tab.GetFontString and tab:GetFontString())
             if fs then
                 fs:SetFont(Brand.BODY_FONT_PATH, 13, "")
-                fs:SetTextColor(Brand.ACCENT[1], Brand.ACCENT[2], Brand.ACCENT[3])
+                fs:SetTextColor(Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3])
             end
         end
     end)
@@ -868,7 +870,8 @@ end
 -- then select that exact macro in Blizzard's real window so its content
 -- shows there for review -- Save/Cancel from here on are Blizzard's own.
 --------------------------------------------------------------------------
-local generateLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+local generateLabel = Brand.FS(frame, "Generate", Brand.BODY_FONT_PATH_SEMIBOLD, 15, nil,
+    Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3])
 generateLabel:SetPoint("TOP", statusText, "BOTTOM", 0, -18)
 generateLabel:SetText("Generate")
 
@@ -941,7 +944,7 @@ end
 -- selects it in Blizzard's window, exactly like a Generate button.
 --------------------------------------------------------------------------
 local suggestedDivider = frame:CreateTexture(nil, "ARTWORK")
-suggestedDivider:SetColorTexture(0.16, 0.12, 0.05, 1)
+suggestedDivider:SetColorTexture(Brand.DIVIDER_COLOR[1], Brand.DIVIDER_COLOR[2], Brand.DIVIDER_COLOR[3], 1)
 suggestedDivider:SetHeight(Brand.LINE_THICKNESS)
 suggestedDivider:SetPoint("TOPLEFT", lastSlotBtn, "BOTTOMLEFT", 0, -14)
 suggestedDivider:SetPoint("TOPRIGHT", lastSlotBtn, "BOTTOMRIGHT", 0, -14)
@@ -967,6 +970,7 @@ for i, entry in ipairs(suggestedEntries) do
         row:SetPoint("TOP", suggestedRowBtns[i - 1], "BOTTOM", 0, 0)
     end
     local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    label:SetFont(Brand.BODY_FONT_PATH, 12, "")
     label:SetPoint("LEFT", row, "LEFT", 6, 0)
     label:SetPoint("RIGHT", row, "RIGHT", -6, 0)
     label:SetJustifyH("LEFT")
@@ -1019,12 +1023,13 @@ local customDividerAnchor = suggestedLink
 -- Custom Macro -- unchanged logic, just laid out in the single column now.
 --------------------------------------------------------------------------
 local customDivider = frame:CreateTexture(nil, "ARTWORK")
-customDivider:SetColorTexture(0.16, 0.12, 0.05, 1)
+customDivider:SetColorTexture(Brand.DIVIDER_COLOR[1], Brand.DIVIDER_COLOR[2], Brand.DIVIDER_COLOR[3], 1)
 customDivider:SetHeight(Brand.LINE_THICKNESS)
 customDivider:SetPoint("TOPLEFT", customDividerAnchor, "BOTTOMLEFT", 0, -14)
 customDivider:SetPoint("TOPRIGHT", customDividerAnchor, "BOTTOMRIGHT", 0, -14)
 
-local customLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+local customLabel = Brand.FS(frame, "Custom Macro", Brand.BODY_FONT_PATH_SEMIBOLD, 15, nil,
+    Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3])
 customLabel:SetPoint("TOP", customDivider, "BOTTOM", 0, -10)
 customLabel:SetText("Custom Macro")
 
@@ -1062,6 +1067,7 @@ local nameLabel, nameField = CustomRow("By Name", targetLabel, -18)
 -- already-centered TOP/BOTTOM anchor instead of an auto-width fontstring
 -- whose horizontal center isn't knowable in advance.
 local customCounter = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+customCounter:SetFont(Brand.BODY_FONT_PATH, 11, "")
 -- nameLabel's own "BOTTOM" anchor point is ITS bottom-center, not the row
 -- block's center -- offset by (ROW_GAP+ROW_FIELD_W)/2 to actually land on
 -- the block's true center (verified algebraically: block center sits at
@@ -1074,6 +1080,7 @@ customCounter:SetTextColor(Brand.GOLD[1], Brand.GOLD[2], Brand.GOLD[3])
 customCounter:SetText("")
 
 local customHint = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+customHint:SetFont(Brand.BODY_FONT_PATH, 11, "")
 customHint:SetPoint("TOP", customCounter, "BOTTOM", 0, -4)
 customHint:SetWidth(FRAME_WIDTH - Brand.SAFE_MARGIN * 2 - 20)
 customHint:SetWordWrap(true)
