@@ -145,7 +145,7 @@ local function BuildClauseBlock(f, anchorAbove, index)
     local clause = clauses[index]
 
     local header = Brand.FS(f, "Condition " .. index, Brand.BODY_FONT_PATH, 15, nil,
-        Brand.ACCENT[1], Brand.ACCENT[2], Brand.ACCENT[3])
+        Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3])
     header:SetPoint("TOPLEFT", anchorAbove, "BOTTOMLEFT", 0, index == 1 and -20 or -26)
     table.insert(clauseWidgets, header)
 
@@ -224,6 +224,9 @@ local function BuildWindow()
 
     Brand.Title(f, "Macro Builder", 20, "TOP", f, "TOP", 0, -Brand.SAFE_MARGIN - 4)
     Brand.DrawHeaderDivider(f, Brand.SAFE_MARGIN, 46, WIN_W - Brand.SAFE_MARGIN * 2)
+
+    local closeBtn = Brand.MakeCloseButton(f, function() f:Hide() end)
+    closeBtn:SetPoint("TOPRIGHT", f, "TOPRIGHT", -Brand.SAFE_MARGIN, -Brand.SAFE_MARGIN)
 
     intro = Brand.FS(f, "Build a spell macro without needing to know the syntax -- fill in the fields below and the real macro text is built for you. Add more than one condition for an \"if this, else that\" macro, like casting a different spell on a dead target than a living one.",
         Brand.BODY_FONT_PATH, 13, nil, 0.62, 0.62, 0.62)
