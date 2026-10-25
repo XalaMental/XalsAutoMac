@@ -11,10 +11,9 @@
 -- 2px; dividers are brought up to match here too.
 --
 -- Use these helpers for splash screens, settings panels, and any other
--- custom-drawn frame. Standard interactive controls that AREN'T part of this
--- brand spec (checkboxes, sliders, edit boxes) should still use Blizzard's
--- native templates (UICheckButtonTemplate etc.) - only buttons/borders/titles
--- get the custom treatment.
+-- custom-drawn frame. Buttons, links, checkboxes, edit boxes, dropdowns,
+-- borders and titles are all custom here - don't reach for Blizzard's
+-- templates for any of them.
 local addonName, addonTable = ...
 addonTable.BrandStyle = {}
 local Brand = addonTable.BrandStyle
@@ -31,6 +30,9 @@ Brand.HEADER_COLOR = { 0.4078, 0.0784, 0.0902 }
 -- edges (DrawBorder's default) - #101020, near-black indigo. Confirmed
 -- family-wide 2026-09-20, replaces Brand.ACCENT as DrawBorder's color.
 Brand.DIVIDER_COLOR = { 0.0627, 0.0627, 0.1255 }
+-- Third brand color, #323264, muted blue-gray - unselected/inactive text
+-- (button labels, links) that isn't currently the active/selected item.
+Brand.SIDEBAR_UNSELECTED = { 0.196, 0.196, 0.392 }
 Brand.LINE_THICKNESS = 2 -- minimum for ANY border/divider - never go below this
 -- Minimum gap between a panel's true outer edge and the nearest button/text
 -- (close buttons especially). DrawBorder()'s line occupies out to 8px in
@@ -63,15 +65,28 @@ function Brand.FS(parent, text, fontPath, size, flags, r, g, b)
     fs:SetFont(fontPath, size, flags or "")
     fs:SetText(text)
     fs:SetTextColor(r, g, b, 1)
+    -- A plain FontString centers itself by default; nearly everything built
+    -- here is meant to read left-aligned. Brand.Title re-sets CENTER itself.
+    fs:SetJustifyH("LEFT")
     return fs
 end
 
 -- ── Font paths ────────────────────────────────────────────────
--- Cinzel Bold for titles, Inter Regular for body text (bundled, both SIL
--- OFL) - current family default as of 2026-09-19, supersedes Simply Sans
+-- Cinzel Bold for titles, Inter Regular/SemiBold for body text (bundled, all
+-- SIL OFL) - current family default as of 2026-09-19, supersedes Simply Sans
 -- Bold/Fira Sans Medium. Ship in this addon's own Fonts/ folder.
 Brand.TITLE_FONT_PATH = "Interface\\AddOns\\XalsAutoMac\\Fonts\\Cinzel-Bold.ttf"
 Brand.BODY_FONT_PATH = "Interface\\AddOns\\XalsAutoMac\\Fonts\\Inter-Regular.ttf"
+Brand.BODY_FONT_PATH_SEMIBOLD = "Interface\\AddOns\\XalsAutoMac\\Fonts\\Inter-SemiBold.ttf"
+
+-- ── BodyFS()  ─ Brand.FS pre-wired to the body font with a subtle drop
+-- shadow so small body text stays legible.
+function Brand.BodyFS(parent, text, size, r, g, b)
+    local fs = Brand.FS(parent, text, Brand.BODY_FONT_PATH, size, "", r or 0.85, g or 0.85, b or 0.85)
+    fs:SetShadowOffset(1, -1)
+    fs:SetShadowColor(0, 0, 0, 1)
+    return fs
+end
 
 -- ── Title()  ─ the branded title treatment, with its drop-shadow layer, in
 -- one call. Returns the visible (front) fontstring.
@@ -87,10 +102,9 @@ function Brand.Title(parent, text, size, anchorPoint, relTo, relPoint, x, y)
     return title
 end
 
--- Unselected label color - same as Brand.ACCENT now (2026-09-02 rebrand),
--- matching the standard set on Routes/Quest Compass rather than its own
--- separate amber.
-local BTN_LABEL_UNSELECTED = Brand.ACCENT
+-- Unselected label color - Brand.SIDEBAR_UNSELECTED, the muted blue-gray.
+-- Selected uses Brand.HEADER_COLOR (see SetSelected below).
+local BTN_LABEL_UNSELECTED = Brand.SIDEBAR_UNSELECTED
 
 -- Text-link style, ported from Xal's Xpedited Routes (confirmed 2026-08-17,
 -- replaces the old boxed/bordered button entirely - "I don't like the
@@ -120,7 +134,7 @@ function Brand.MakeButton(parent, text, w, h, onClick)
     function btn:SetSelected(selected)
         self.selected = selected
         if selected then
-            label:SetTextColor(1, 1, 1, 1)
+            label:SetTextColor(Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3], 1)
         else
             label:SetTextColor(BTN_LABEL_UNSELECTED[1], BTN_LABEL_UNSELECTED[2], BTN_LABEL_UNSELECTED[3], 1)
         end
@@ -136,10 +150,38 @@ function Brand.MakeButton(parent, text, w, h, onClick)
     return btn
 end
 
--- ── MakeCloseButton()  ─ text-link style close ("Close" in accent gold,
--- brightens to white on hover), ported from Routes/Compendium - replaces
--- the boxed "X" button. Doesn't set its own anchor point; call sites
--- position it themselves.
+-- ── MakeTextLink()  ─ a plain text link sized to its own label (sidebar
+-- section links, inline "Open ..." links). `bold` uses the bundled Inter
+-- SemiBold, not an OUTLINE flag.
+function Brand.MakeTextLink(parent, text, onClick, fontSize, bold)
+    local btn = CreateFrame("Button", nil, parent)
+    btn:SetHeight(fontSize and (fontSize + 10) or 20)
+
+    local label
+    if fontSize then
+        label = Brand.FS(btn, text, bold and Brand.BODY_FONT_PATH_SEMIBOLD or Brand.BODY_FONT_PATH,
+            fontSize, nil, Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3])
+    else
+        label = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        label:SetText(text)
+        label:SetTextColor(Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3], 1)
+    end
+    label:SetPoint("CENTER")
+    btn.label = label
+    btn:SetWidth(math.max(40, label:GetStringWidth() + 8))
+
+    btn:SetScript("OnEnter", function() label:SetTextColor(1, 1, 1, 1) end)
+    btn:SetScript("OnLeave", function()
+        label:SetTextColor(Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3], 1)
+    end)
+    btn:SetScript("OnClick", onClick)
+
+    return btn
+end
+
+-- ── MakeCloseButton()  ─ text-link style close ("Close" in header red,
+-- brightens to white on hover). Doesn't set its own anchor point; call
+-- sites position it themselves.
 function Brand.MakeCloseButton(parent, onClick)
     local btn = CreateFrame("Button", nil, parent)
     btn:SetSize(50, 20)
@@ -147,12 +189,12 @@ function Brand.MakeCloseButton(parent, onClick)
     local label = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     label:SetPoint("CENTER")
     label:SetText("Close")
-    label:SetTextColor(Brand.ACCENT[1], Brand.ACCENT[2], Brand.ACCENT[3], 1)
+    label:SetTextColor(Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3], 1)
     btn.label = label
 
     btn:SetScript("OnEnter", function() label:SetTextColor(1, 1, 1, 1) end)
     btn:SetScript("OnLeave", function()
-        label:SetTextColor(Brand.ACCENT[1], Brand.ACCENT[2], Brand.ACCENT[3], 1)
+        label:SetTextColor(Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3], 1)
     end)
     btn:SetScript("OnClick", onClick or function() parent:Hide() end)
 
@@ -220,84 +262,17 @@ function Brand.ApplyBackground(f)
     return bg
 end
 
--- ── ApplyBackgroundImage()  ─ the shared dark-swirl texture art, sitting on
--- top of the flat background color (BORDER layer, below everything else -
--- border/dividers/text all draw at ARTWORK/OVERLAY, above this), same
--- treatment Routes/Compendium already use. Call AFTER ApplyBackground so
--- the flat color shows through anywhere the image doesn't cover.
-function Brand.ApplyBackgroundImage(f)
-    local img = f:CreateTexture(nil, "BORDER")
-    img:SetAllPoints(f)
-    img:SetTexture("Interface\\AddOns\\XalsAutoMac\\Textures\\PanelBackground.jpg")
-    return img
-end
+-- ── ApplyCardBackground()  ─ the fill behind a bordered card, a few shades
+-- lighter than the window's own background so a card reads as a raised box
+-- instead of just an outline. Sits one sublevel below the default BACKGROUND
+-- layer so anything drawn at the default sublevel lands on top.
+Brand.CARD_BG = { 0.082, 0.078, 0.149, 1 }
 
--- ── MakeIconButton()  ─ a real square icon button (spell/item texture +
--- thin accent border), same hand-drawn border technique as MakeButton --
--- for a Blizzard-macro-screen-style icon picker grid, NOT a text-link.
--- Hover shows a GameTooltip with `name`. Call btn:SetSelected(true/false)
--- for a brighter border when this is the active slot.
-function Brand.MakeIconButton(parent, iconName, size, name)
-    size = size or 36
-    local btn = CreateFrame("Button", nil, parent)
-    PixelUtil.SetSize(btn, size, size)
-
-    local icon = btn:CreateTexture(nil, "ARTWORK")
-    icon:SetAllPoints()
-    icon:SetTexture("Interface\\Icons\\" .. iconName)
-    icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) -- trim the icon's own baked-in border padding
-    btn.icon = icon
-
-    local thick = Brand.LINE_THICKNESS
-    local r, g, b = Brand.ACCENT[1], Brand.ACCENT[2], Brand.ACCENT[3]
-
-    local borderTop = btn:CreateTexture(nil, "OVERLAY")
-    PixelUtil.SetPoint(borderTop, "TOPLEFT", btn, "TOPLEFT", 0, 0)
-    PixelUtil.SetPoint(borderTop, "TOPRIGHT", btn, "TOPRIGHT", 0, 0)
-    PixelUtil.SetHeight(borderTop, thick)
-
-    local borderBottom = btn:CreateTexture(nil, "OVERLAY")
-    PixelUtil.SetPoint(borderBottom, "BOTTOMLEFT", btn, "BOTTOMLEFT", 0, 0)
-    PixelUtil.SetPoint(borderBottom, "BOTTOMRIGHT", btn, "BOTTOMRIGHT", 0, 0)
-    PixelUtil.SetHeight(borderBottom, thick)
-
-    local borderLeft = btn:CreateTexture(nil, "OVERLAY")
-    PixelUtil.SetPoint(borderLeft, "TOPLEFT", btn, "TOPLEFT", 0, 0)
-    PixelUtil.SetPoint(borderLeft, "BOTTOMLEFT", btn, "BOTTOMLEFT", 0, 0)
-    PixelUtil.SetWidth(borderLeft, thick)
-
-    local borderRight = btn:CreateTexture(nil, "OVERLAY")
-    PixelUtil.SetPoint(borderRight, "TOPRIGHT", btn, "TOPRIGHT", 0, 0)
-    PixelUtil.SetPoint(borderRight, "BOTTOMRIGHT", btn, "BOTTOMRIGHT", 0, 0)
-    PixelUtil.SetWidth(borderRight, thick)
-
-    local function SetBorderColor(cr, cg, cb_, a)
-        borderTop:SetColorTexture(cr, cg, cb_, a)
-        borderBottom:SetColorTexture(cr, cg, cb_, a)
-        borderLeft:SetColorTexture(cr, cg, cb_, a)
-        borderRight:SetColorTexture(cr, cg, cb_, a)
-    end
-    SetBorderColor(r, g, b, 1)
-
-    function btn:SetSelected(selected)
-        self.selected = selected
-        if selected then
-            SetBorderColor(1, 1, 1, 1)
-        else
-            SetBorderColor(r, g, b, 1)
-        end
-    end
-
-    if name then
-        btn:SetScript("OnEnter", function(self)
-            GameTooltip:SetOwner(self, "ANCHOR_TOP")
-            GameTooltip:SetText(name)
-            GameTooltip:Show()
-        end)
-        btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    end
-
-    return btn
+function Brand.ApplyCardBackground(f)
+    local bg = f:CreateTexture(nil, "BACKGROUND", nil, -1)
+    bg:SetAllPoints()
+    bg:SetColorTexture(Brand.CARD_BG[1], Brand.CARD_BG[2], Brand.CARD_BG[3], Brand.CARD_BG[4])
+    return bg
 end
 
 -- ── MakeCheckbox()  ─ hand-drawn checkbox, same reason/technique as
@@ -334,7 +309,7 @@ function Brand.MakeEditBox(parent, w, h, multiline)
     bg:SetColorTexture(0.1, 0.1, 0.1, 0.6)
 
     local thick = Brand.LINE_THICKNESS
-    local r, g, b = Brand.ACCENT[1], Brand.ACCENT[2], Brand.ACCENT[3]
+    local r, g, b = Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3]
 
     local borderTop = box:CreateTexture(nil, "ARTWORK")
     PixelUtil.SetPoint(borderTop, "TOPLEFT", box, "TOPLEFT", 0, 0)
@@ -381,7 +356,7 @@ function Brand.MakeCheckbox(parent, size)
     bg:SetColorTexture(0.1, 0.1, 0.1, 0.6)
 
     local thick = Brand.LINE_THICKNESS
-    local r, g, b = Brand.ACCENT[1], Brand.ACCENT[2], Brand.ACCENT[3]
+    local r, g, b = Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3]
 
     local borderTop = cb:CreateTexture(nil, "ARTWORK")
     PixelUtil.SetPoint(borderTop, "TOPLEFT", cb, "TOPLEFT", 0, 0)
@@ -434,52 +409,111 @@ function Brand.MakeCheckbox(parent, size)
 end
 
 -- ── Discord link ──────────────────────────────────────────────
--- A permanent, standing text link (not a per-release thing) meant to live
--- on the What's New splash and the main Options window - Lua can't open a
--- browser directly, so clicking it pops the standard WoW copy-a-URL dialog
--- (an auto-selected, read-only edit box) instead. Ported from Routes' real
--- implementation. Popup key is namespaced per-addon (StaticPopupDialogs is
--- a shared global table - reusing a key across two addons means whichever
--- loads last wins).
+-- The real Discord wordmark logo as the clickable element itself - no
+-- separate text label. Lua can't open a browser directly, so clicking it
+-- pops our own copy-a-URL box (Brand.ShowCopyBox below) instead.
 Brand.DISCORD_URL = "https://discord.gg/9SwrQDJeCe"
 
-StaticPopupDialogs["XALSAUTOMAC_COPY_URL"] = {
-    text = "%s",
-    button1 = "Close",
-    hasEditBox = true,
-    editBoxWidth = 260,
-    OnShow = function(self, data)
-        self.editBox:SetText(data or Brand.DISCORD_URL)
-        self.editBox:HighlightText()
-        self.editBox:SetFocus()
-    end,
-    EditBoxOnEscapePressed = function(self) self:GetParent():Hide() end,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
-    preferredIndex = 3,
-}
+-- Discord's own official wordmark art, shipped pre-resized. Copied from
+-- D:\WoW_Addons\Dev\Assets\Icons\DiscordLogo.png - never recolored.
+Brand.DISCORD_LOGO_ICON = "Interface\\AddOns\\XalsAutoMac\\Textures\\DiscordLogo.png"
+local DISCORD_LOGO_ASPECT = 42 / 280
 
-function Brand.MakeDiscordLink(parent)
+function Brand.MakeDiscordLogoLink(parent, width)
+    width = width or 140
     local btn = CreateFrame("Button", nil, parent)
-    btn:SetSize(130, 20)
+    btn:SetSize(width, width * DISCORD_LOGO_ASPECT)
 
-    local label = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    label:SetPoint("LEFT")
-    label:SetText("Join us on Discord")
-    label:SetTextColor(Brand.ACCENT[1], Brand.ACCENT[2], Brand.ACCENT[3], 1)
-    btn.label = label
-    btn:SetWidth(label:GetStringWidth())
+    local logo = btn:CreateTexture(nil, "ARTWORK")
+    logo:SetAllPoints()
+    logo:SetTexture(Brand.DISCORD_LOGO_ICON)
+    logo:SetAlpha(0.9)
+    btn.logo = logo
 
-    btn:SetScript("OnEnter", function() label:SetTextColor(1, 1, 1, 1) end)
-    btn:SetScript("OnLeave", function()
-        label:SetTextColor(Brand.ACCENT[1], Brand.ACCENT[2], Brand.ACCENT[3], 1)
-    end)
+    btn:SetScript("OnEnter", function() logo:SetAlpha(1) end)
+    btn:SetScript("OnLeave", function() logo:SetAlpha(0.9) end)
     btn:SetScript("OnClick", function()
-        StaticPopup_Show("XALSAUTOMAC_COPY_URL", nil, nil, Brand.DISCORD_URL)
+        Brand.ShowCopyBox("Join us on Discord", Brand.DISCORD_URL)
     end)
 
     return btn
+end
+
+-- ── ShowCopyBox() ────────────────────────────────────────────────
+-- Our own copy-a-URL window, replacing Blizzard's StaticPopup so it carries
+-- the addon's background, border and fonts. Closes itself on Ctrl+C.
+local copyFrame
+
+function Brand.ShowCopyBox(caption, url)
+    if not url or url == "" then return end
+
+    if not copyFrame then
+        local f = CreateFrame("Frame", "XalsAutoMacCopyBox", UIParent)
+        f:SetSize(360, 130)
+        f:SetPoint("CENTER", UIParent, "CENTER", 0, 220)
+        f:SetFrameStrata("FULLSCREEN_DIALOG")
+        f:SetToplevel(true)
+        f:SetMovable(true)
+        f:EnableMouse(true)
+        f:RegisterForDrag("LeftButton")
+        f:SetScript("OnDragStart", f.StartMoving)
+        f:SetScript("OnDragStop", f.StopMovingOrSizing)
+        f:SetClampedToScreen(true)
+        tinsert(UISpecialFrames, "XalsAutoMacCopyBox")
+
+        Brand.ApplyBackground(f)
+        Brand.DrawBorder(f, 1)
+
+        f.caption = Brand.FS(f, "", Brand.TITLE_FONT_PATH, 15, nil,
+            Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3])
+        f.caption:SetPoint("TOP", f, "TOP", 0, -Brand.SAFE_MARGIN)
+        f.caption:SetJustifyH("CENTER")
+
+        local box = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
+        box:SetHeight(22)
+        box:SetPoint("TOPLEFT", f, "TOPLEFT", Brand.SAFE_MARGIN + 10, -46)
+        box:SetPoint("TOPRIGHT", f, "TOPRIGHT", -Brand.SAFE_MARGIN, -46)
+        box:SetAutoFocus(true)
+        box:SetFontObject("GameFontHighlightSmall")
+        -- Reselect rather than allow edits: this is for copying, not typing.
+        box:SetScript("OnTextChanged", function(self)
+            if self.locked then return end
+            self.locked = true
+            self:SetText(f.url or "")
+            self:HighlightText()
+            self.locked = false
+        end)
+        box:SetScript("OnEscapePressed", function() f:Hide() end)
+
+        -- No "copied" event exists, but the focused EditBox receives key
+        -- events, so Ctrl+C is detectable. Checked on key UP so the copy has
+        -- already happened before the box disappears.
+        box:SetScript("OnKeyUp", function(_, key)
+            if key == "C" and IsControlKeyDown() then
+                f:Hide()
+            end
+        end)
+
+        f.box = box
+
+        local hint = Brand.FS(f, "Ctrl+C to copy - this closes when you do",
+            Brand.BODY_FONT_PATH, 11, nil, 0.6, 0.6, 0.6)
+        hint:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 2, -6)
+
+        local close = Brand.MakeCloseButton(f, function() f:Hide() end)
+        close:SetPoint("BOTTOM", f, "BOTTOM", 0, Brand.SAFE_MARGIN)
+
+        copyFrame = f
+    end
+
+    copyFrame.url = url
+    copyFrame.caption:SetText(caption or "Copy this link")
+    copyFrame.box.locked = true
+    copyFrame.box:SetText(url)
+    copyFrame.box.locked = false
+    copyFrame:Show()
+    copyFrame.box:SetFocus()
+    copyFrame.box:HighlightText()
 end
 
 -- ── MakeDropdown()  ─ brand-styled dropdown, used instead of Blizzard's
@@ -509,7 +543,7 @@ function Brand.MakeDropdown(parent, width)
     local arrow = dd:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     arrow:SetPoint("RIGHT", -8, 0)
     arrow:SetText("v")
-    arrow:SetTextColor(Brand.ACCENT[1], Brand.ACCENT[2], Brand.ACCENT[3])
+    arrow:SetTextColor(Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3])
 
     dd:SetScript("OnEnter", function(self) self:SetBackdropColor(0.18, 0.18, 0.18, 0.75) end)
     dd:SetScript("OnLeave", function(self) self:SetBackdropColor(0.1, 0.1, 0.1, 0.6) end)
@@ -552,7 +586,7 @@ function Brand.MakeDropdown(parent, width)
                 row:SetHeight(ROW_HEIGHT)
                 local hl = row:CreateTexture(nil, "HIGHLIGHT")
                 hl:SetAllPoints()
-                hl:SetColorTexture(Brand.ACCENT[1], Brand.ACCENT[2], Brand.ACCENT[3], 0.25)
+                hl:SetColorTexture(Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3], 0.25)
                 local text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
                 text:SetPoint("LEFT", 8, 0)
                 text:SetPoint("RIGHT", -8, 0)
