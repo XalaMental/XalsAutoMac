@@ -1,5 +1,24 @@
 # Xal's AutoMac - Changelog
 
+## 1.3.0 - October 25, 2026
+
+---
+
+AutoMac's settings were still one long panel while the rest of my addons had moved to a sidebar with a card for every setting, so I rebuilt them to match - and while I was in there I gave the whole addon the same colors and Discord logo as the rest of the family. I also found that the Macro Builder had no Close button at all, so if you opened it by accident the only way out was Escape. That's fixed too. Thanks for being part of the Xal family.
+
+### 🆕 New
+- **Sidebar settings** - Home, Minimap, Notices and Macro Builder pages, each setting in its own card. The window sizes itself to the page and scrolls when it needs to.
+- Escape -> Options -> AddOns -> Xal's AutoMac now shows the real settings (with scrolling) instead of just a button that opens them.
+- The Discord link is now the Discord logo. Clicking it opens a small window with the link and closes itself once you copy it.
+
+### 🔧 Fixed
+- The Macro Builder now has a Close link in the top-right corner.
+
+### 🎨 Under the hood
+- New label and link colors to match the rest of the family: header red for the active item, a muted blue-gray for the rest.
+- Section headings, dividers, and the status and hint text on the main panel now use the family fonts and colors.
+- Interface version updated to the current WoW patch builds.
+
 ## 1.2.0 - September 23, 2026
 
 ---
