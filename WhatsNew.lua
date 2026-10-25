@@ -61,8 +61,8 @@ local function BuildFrame(installedVersion)
 
     -- Standing link, every splash regardless of that version's content -
     -- not part of the release notes themselves.
-    local discordLink = Brand.MakeDiscordLink(f)
-    discordLink:SetPoint("TOPRIGHT", f, "TOPRIGHT", -20, -20)
+    local discordLink = Brand.MakeDiscordLogoLink(f, 84)
+    discordLink:SetPoint("TOPRIGHT", f, "TOPRIGHT", -Brand.SAFE_MARGIN, -Brand.SAFE_MARGIN)
 
     local verLine = Brand.FS(f, "Version " .. installedVersion .. (data.date and ("  ·  " .. data.date) or ""),
         Brand.BODY_FONT_PATH, 12, "", Brand.GOLD[1], Brand.GOLD[2], Brand.GOLD[3])
@@ -83,7 +83,7 @@ local function BuildFrame(installedVersion)
 
     for _, section in ipairs(data.sections or {}) do
         local head = Brand.FS(f, section.heading, Brand.BODY_FONT_PATH, 13, "OUTLINE",
-            Brand.ACCENT[1], Brand.ACCENT[2], Brand.ACCENT[3])
+            Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3])
         head:SetPoint("TOPLEFT", f, "TOPLEFT", Brand.SAFE_MARGIN, -y)
         y = y + 20
 
@@ -99,7 +99,7 @@ local function BuildFrame(installedVersion)
         y = y + 10
     end
 
-    local closeBtn = Brand.MakeButton(f, "Got it", 110, 28, function()
+    local closeBtn = Brand.MakeCloseButton(f, function()
         f:Hide()
     end)
     closeBtn:SetPoint("BOTTOM", f, "BOTTOM", 0, 18)
