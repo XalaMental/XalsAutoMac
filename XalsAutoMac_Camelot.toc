@@ -1,0 +1,21 @@
+## Interface: 16001
+## Title: Xal's AutoMac
+## Notes: Generates interrupt, healing, mana potion, bandage and cleanse macros at the click of a button.
+## Author: Xal
+## X-Curse-Project-ID: 1652469
+## Version: 1.4.0
+## SavedVariables: XalsAutoMacDB
+## IconTexture: Interface\Icons\INV_Misc_Book_09
+
+libs\LibStub\LibStub.lua
+libs\CallbackHandler\CallbackHandler-1.0.lua
+libs\LibDataBroker\LibDataBroker-1.1.lua
+libs\LibDBIcon\LibDBIcon-1.0.lua
+
+BrandStyle.lua
+Forever.lua
+Core.lua
+Options.lua
+MacroBuilder.lua
+MinimapButton.lua
+WhatsNew.lua
