@@ -634,16 +634,9 @@ statusText:SetWidth(300)
 statusText:SetJustifyH("CENTER")
 
 local _, classToken = UnitClass("player")
-local interruptData = GetInterruptForCurrentSpec(classToken)
+local Forever = addonTable.Forever -- only set on WoW Forever, see Forever.lua
+local interruptData = not Forever and GetInterruptForCurrentSpec(classToken) or nil
 local charDB = GetCharDB()
-
-if not interruptData then
-    local specIndex = GetSpecialization()
-    local specID = specIndex and select(1, GetSpecializationInfo(specIndex))
-    print("|cffff5555Xal's AutoMac|r debug: classToken='" .. tostring(classToken) ..
-        "' specIndex=" .. tostring(specIndex) .. " specID=" .. tostring(specID) ..
-        " hasEntries=" .. tostring(CLASS_INTERRUPTS[classToken] ~= nil))
-end
 
 local function SetStatus(text, isError)
     statusText:SetText(text)
@@ -826,6 +819,7 @@ frame:SetScript("OnShow", OpenAttachedToMacroFrame)
 -- when this spec has none, so the player sees why instead of it silently
 -- not being there.
 local slotDefs = {}
+local function AddRetailSlots()
 table.insert(slotDefs, { label = "Interrupt", name = "XAMKick", icon = "INV_Misc_QuestionMark",
     disabled = not interruptData,
     note = interruptData and interruptData.note or "No interrupt for your current spec",
@@ -863,6 +857,17 @@ if massDispelData then
     table.insert(slotDefs, { label = "Mass Dispel", name = "XAMMassDispel", icon = "INV_Misc_QuestionMark",
         build = function() return BuildFriendlyTargetMacro(massDispelData.id) end })
 end
+end
+
+if Forever then
+    slotDefs = Forever.BuildSlots(classToken, {
+        SpellName = SpellName,
+        GetKnownSpells = GetKnownSpells,
+        GetCharDB = GetCharDB,
+    })
+else
+    AddRetailSlots()
+end
 
 --------------------------------------------------------------------------
 -- Generate -- one text-link button per macro type. Click one: build the
@@ -891,12 +896,18 @@ for _, def in ipairs(slotDefs) do
         btn.label:SetTextColor(0.45, 0.45, 0.45)
     else
         btn:SetScript("OnClick", function()
-            print("|cff55ff55Xal's AutoMac|r '" .. def.label .. "' clicked.")
-            local function Finish(body)
+            -- A builder can hand back no body plus the reason, or a body plus
+            -- its own status message.
+            local function Finish(body, reason, message)
+                if not body then
+                    SetStatus(reason, true)
+                    return
+                end
                 TryOrReport("generate '" .. def.name .. "'", function()
                     local ok, err = CreateOrUpdateMacro(def.name, def.icon, body)
                     if ok then
-                        SetStatus("'" .. def.name .. "' ready -- review it in the window on the left.")
+                        if def.onSaved then def.onSaved() end
+                        SetStatus(message or ("'" .. def.name .. "' ready -- review it in the window on the left."))
                         SelectMacroInBlizzardFrame(def.name)
                     else
                         SetStatus(err, true)
@@ -956,7 +967,7 @@ Brand.ApplyBackground(suggestedList)
 Brand.DrawBorder(suggestedList, 0)
 suggestedList:Hide()
 
-local suggestedEntries = SUGGESTED_MACROS[classToken] or {}
+local suggestedEntries = (Forever and Forever.SUGGESTED_MACROS or SUGGESTED_MACROS)[classToken] or {}
 local suggestedRowBtns = {}
 local SUGGESTED_ROW_H = 24
 for i, entry in ipairs(suggestedEntries) do
