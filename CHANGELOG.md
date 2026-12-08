@@ -1,5 +1,24 @@
 # Xal's AutoMac - Changelog
 
+## 1.4.0 - December 8, 2026
+
+---
+
+I've been spending my time in WoW Forever, and it bugged me that AutoMac couldn't do a thing for me over there. I didn't want to ship some stripped-down copy either, so I built it out properly: its own buttons, its own suggested macros for every class, and potion and bandage macros that keep up with your bags so you're not rewriting them every few levels. I've been running it on my hunter, so if something misbehaves on your class, tell me and I'll get on it. Thanks for being part of the Xal family.
+
+### 🆕 New
+- **WoW Forever support** - one addon, Retail and Forever.
+- **Forever buttons** - Interrupt, Healing, Mana Potion, Bandage and Cleanse, matched to your class. Warriors and Rogues skip the mana potion, and Hunters have no interrupt to build.
+- **Macros that keep up with your bags** - the healing, mana potion and bandage macros update themselves outside combat. Edit one yourself and AutoMac leaves it alone. There's a switch on the new Updating settings page.
+- **Suggested Macros for all nine classes** - five each, written for Forever.
+
+### 🔧 Fixed
+- Removed two leftover test messages from chat (a red "debug" line at login and a "clicked" line when you pressed a button).
+- The What's New window showed placeholder text instead of real notes.
+
+### ⚙️ Under the hood
+- Forever's spells and items live in their own file, so Retail keeps working the way it did.
+
 ## 1.3.0 - October 25, 2026
 
 ---
