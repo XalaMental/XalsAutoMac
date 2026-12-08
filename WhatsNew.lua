@@ -7,8 +7,7 @@
 -- .toc at runtime) against the last version this player actually saw, and
 -- only pops up when they differ.
 --
--- WHATS_NEW below gets updated by hand to match CHANGELOG.md every release -
--- stubbed with placeholder content until that file exists.
+-- WHATS_NEW below gets updated by hand to match CHANGELOG.md every release.
 local addonName, addonTable = ...
 addonTable.WhatsNew = {}
 local W = addonTable.WhatsNew
@@ -16,10 +15,17 @@ local Brand = addonTable.BrandStyle
 
 -- ── Update this block every release to match CHANGELOG.md ──────
 W.WHATS_NEW = {
-    date = "TBD",
-    intro = "Placeholder - fill in once CHANGELOG.md exists for this release.",
+    date = "December 2026",
+    intro = "AutoMac now works on WoW Forever.",
     sections = {
-        { heading = "New", items = { "Placeholder bullet - update before release." } },
+        { heading = "New on WoW Forever", items = {
+            "Interrupt, healing, mana potion, bandage and cleanse macros for your class.",
+            "Potion and bandage macros keep up with what's in your bags.",
+            "Suggested Macros for all nine classes.",
+        } },
+        { heading = "Fixed", items = {
+            "Removed leftover test messages from chat.",
+        } },
     },
 }
 
@@ -38,7 +44,6 @@ local function GetInstalledVersion()
 end
 
 local FW = 400
-local MAX_FH = 480
 
 local function BuildFrame(installedVersion)
     local f = CreateFrame("Frame", "XalsAutoMacWhatsNewFrame", UIParent)
@@ -71,32 +76,31 @@ local function BuildFrame(installedVersion)
 
     Brand.DrawHeaderDivider(f, Brand.SAFE_MARGIN, 66, FW - Brand.SAFE_MARGIN * 2)
 
-    local y = 80
-    if data.intro and data.intro ~= "" then
-        local intro = Brand.FS(f, data.intro, Brand.BODY_FONT_PATH, 12, "", 0.85, 0.85, 0.85)
-        intro:SetPoint("TOPLEFT", f, "TOPLEFT", Brand.SAFE_MARGIN, -y)
-        intro:SetWidth(FW - Brand.SAFE_MARGIN * 2)
-        intro:SetJustifyH("LEFT")
-        intro:SetWordWrap(true)
-        y = y + (intro:GetStringHeight() or 14) + 14
+    -- Each line chains off the one above, so wrapped lines can never stack on
+    -- top of each other; the window is sized from the real last line.
+    local top = f:CreateTexture(nil, "ARTWORK")
+    top:SetColorTexture(0, 0, 0, 0)
+    top:SetSize(1, 1)
+    top:SetPoint("TOPLEFT", f, "TOPLEFT", Brand.SAFE_MARGIN, -80)
+    local last, lastIndent = top, 0
+
+    local function Line(text, indent, gap, size, flags, color)
+        local fs = Brand.FS(f, text, Brand.BODY_FONT_PATH, size, flags, color[1], color[2], color[3])
+        fs:SetPoint("TOPLEFT", last, "BOTTOMLEFT", indent - lastIndent, -gap)
+        fs:SetWidth(FW - Brand.SAFE_MARGIN * 2 - indent)
+        fs:SetJustifyH("LEFT")
+        fs:SetWordWrap(true)
+        last, lastIndent = fs, indent
     end
 
+    if data.intro and data.intro ~= "" then
+        Line(data.intro, 0, 0, 12, "", { 0.85, 0.85, 0.85 })
+    end
     for _, section in ipairs(data.sections or {}) do
-        local head = Brand.FS(f, section.heading, Brand.BODY_FONT_PATH, 13, "OUTLINE",
-            Brand.HEADER_COLOR[1], Brand.HEADER_COLOR[2], Brand.HEADER_COLOR[3])
-        head:SetPoint("TOPLEFT", f, "TOPLEFT", Brand.SAFE_MARGIN, -y)
-        y = y + 20
-
+        Line(section.heading, 0, 16, 13, "OUTLINE", Brand.HEADER_COLOR)
         for _, item in ipairs(section.items or {}) do
-            local bullet = Brand.FS(f, "-  " .. item, Brand.BODY_FONT_PATH, 12, "",
-                Brand.GOLD[1], Brand.GOLD[2], Brand.GOLD[3])
-            bullet:SetPoint("TOPLEFT", f, "TOPLEFT", Brand.SAFE_MARGIN + 6, -y)
-            bullet:SetWidth(FW - Brand.SAFE_MARGIN * 2 - 16)
-            bullet:SetJustifyH("LEFT")
-            bullet:SetWordWrap(true)
-            y = y + (bullet:GetStringHeight() or 14) + 6
+            Line("-  " .. item, 6, 6, 12, "", Brand.GOLD)
         end
-        y = y + 10
     end
 
     local closeBtn = Brand.MakeCloseButton(f, function()
@@ -104,7 +108,13 @@ local function BuildFrame(installedVersion)
     end)
     closeBtn:SetPoint("BOTTOM", f, "BOTTOM", 0, 18)
 
-    f:SetHeight(math.min(y + 56, MAX_FH))
+    f:SetScript("OnShow", function(self)
+        C_Timer.After(0, function()
+            local frameTop, bottom = self:GetTop(), last:GetBottom()
+            if frameTop and bottom then self:SetHeight(frameTop - bottom + 56) end
+        end)
+    end)
+    f:Hide() -- so the Show() below runs OnShow
 
     return f
 end
