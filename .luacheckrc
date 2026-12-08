@@ -63,4 +63,6 @@ read_globals = {
     "InterfaceOptions_AddCategory",
     "MacroPopupFrame",
     "IsControlKeyDown",
+    "InCombatLockdown",
+    "C_Item",
 }
