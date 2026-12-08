@@ -2,26 +2,41 @@
 
 Questions, bug reports, and feature ideas — this is the fastest way to reach me.
 
+![Retail](https://img.shields.io/badge/Retail-supported-brightgreen) ![WoW Forever](https://img.shields.io/badge/WoW%20Forever-NEW-orange)
+
 ---
 
-Generates personalized interrupt, leveling-aware healing potion, and DPS potion macros at the click of a button.
+**Press a button, get a macro. Now on WoW Forever too.**
 
 ---
 
 ## 🤔 What is Xal's AutoMac?
 
-AutoMac builds your utility macros for you, so you don't have to hand-write them or hunt down spell/item IDs. Open the panel with `/xam`, pick your interrupt targeting style, and click a button — AutoMac reads your class and level, then generates a ready-to-drag interrupt macro, a healing potion macro that always fires your strongest usable potion, and a DPS potion macro, all built from spell/item IDs so they work correctly no matter what language your client is set to.
+Nobody rolls a new character hoping to spend the evening typing macros. AutoMac sits right beside the game's own macro window and writes the useful ones for you. It looks at your class, picks the right spells and items, and hands you a finished macro to drag onto your bar.
 
 ---
 
 ## ⚡ Key features
 
-- **Class-aware interrupt macro** — auto-detects your class's real interrupt spell and builds it into a macro with your choice of targeting style: Focus + Mouseover (no tabbing), Focus-swap, or Target only. Saved per character.
-- **Leveling-aware healing potion macro** — ranks every healing potion you're currently high enough level to use, best to worst, so one keypress always fires your strongest available potion. Appends the universal Recuperate ability for out-of-combat healing.
-- **Level-up notifications** — get pinged in chat the moment you level past your current potion tier, so you know it's time to regenerate the macro for the next one.
-- **DPS potion macro** — queues Fleeting Light's Potential first, falling back to Light's Potential if you don't have a fleeting one up.
-- **Locale-independent** — every macro is built from spell/item IDs, never names, so nothing breaks if your game client isn't in English.
-- **Create All** — regenerate every macro at once with a single click.
+**On both Retail and WoW Forever**
+
+- ✅ **One-click Generate buttons** — interrupt, healing and cleanse macros built for the class you're playing.
+- ✅ **No-fuss interrupting** — hits your focus if you have one; otherwise it goes for an enemy and then gives you your target back.
+- ✅ **Suggested Macros** — a hand-picked list for your class: mouseover heals, stance swaps, pet controls and more.
+- ✅ **Custom Macro and Macro Builder** — make your own without memorizing the conditional syntax.
+- ✅ **Right where you need it** — the panel opens alongside Blizzard's macro window.
+
+**New on WoW Forever**
+
+- ✅ **Potions that follow your bags** — healing, mana potion and bandage macros swap to the best thing you're carrying, whenever you're out of combat.
+- ✅ **Your edits are safe** — change one of those macros yourself and AutoMac stops touching it. You can also switch updating off.
+- ✅ **Healthstones first** — if you're holding one, the healing macro uses it, with potions behind it.
+- ✅ **All nine classes** — five suggested macros each, from Warrior stance dancing to the Hunter's aspects on one button.
+
+**Retail extras**
+
+- ✅ **DPS potion macro** — your damage potion on one button.
+- ✅ **Level-up notices** — a heads-up when you're ready for the next healing potion tier.
 
 ---
 
@@ -29,37 +44,36 @@ AutoMac builds your utility macros for you, so you don't have to hand-write them
 
 | Command | What it does |
 |---|---|
-| `/xam` | Opens/closes the AutoMac panel |
-| `/xals` | Same as `/xam` |
+| `/xam` | Opens or closes AutoMac |
+| `/xals` | Does the same thing |
 
 ---
 
 ## 🚧 In the works
 
-Nothing on the roadmap yet — suggestions welcome on [Discord](https://discord.gg/9SwrQDJeCe).
+*Not in the addon yet:* a fresh coat of paint.
 
 ---
 
 ## 🖼️ Screenshots
 
-<!-- Drop your screenshots into the Gallery, or embed them here in the editor -->
+Screenshots are on the [CurseForge page](https://www.curseforge.com/wow/addons/xalsautomac).
 
 ---
 
 ## 🔗 More Xal's addons
 
-- **[Xal's Quest Compass](https://www.curseforge.com/wow/addons/xals-quest-compass)** — Auto-detects quests ready to turn in, sorts them by distance, and one-click navigates you to each.
-- **[Xal's Xpedited Routes](https://www.curseforge.com/wow/addons/xals-xpedited-routes)** — Gathering node tracker and route optimizer with an on-screen compass.
-- **[Xal's Craft Courier](https://www.curseforge.com/wow/addons/xals-craft-courier)** — Streamlines sending and receiving crafting orders through the mail.
-- **[Xal's Roster Roundup](https://www.curseforge.com/wow/addons/xals-roster-roundup)** — Guild roster tools and tracking.
-- **[Xal's Compendium](https://www.curseforge.com/wow/addons/xals-compendium)** — A daily/weekly tracker for staying on top of your to-dos.
+- **[Xal's Xpedited Routes](https://www.curseforge.com/wow/addons/xals-xpedited-routes)** — gathering node tracker and route planner with an on-screen compass.
+- **[Xal's Quest Compass](https://www.curseforge.com/wow/addons/xals-quest-compass)** — points you to the quests you're ready to turn in.
+- **[Xal's Reins](https://www.curseforge.com/wow/addons/xals-reins)** — every mount in the game and how to get it.
+- **[Xal's Armoire](https://www.curseforge.com/wow/addons/xals-armoire)** — the transmog looks you're missing and where they come from.
+- **[Xal's Compendium](https://www.curseforge.com/wow/addons/xals-compendium)** — daily and weekly to-dos in one place.
+- **[Xal's Roster Roundup](https://www.curseforge.com/wow/addons/xals-roster-roundup)** — guild roster tools.
 
 ---
 
 ## 💬 Support & credits
 
-Questions or ideas? Join the [Discord](https://discord.gg/9SwrQDJeCe).
+Found a bug or want a macro added? Come say so on [Discord](https://discord.gg/9SwrQDJeCe).
 
-All Rights Reserved — see LICENSE.md.
-
-**Known issue (not an addon bug):** a Midnight pre-patch stat-squish bug is currently causing the classic tiered healing potions (Minor through Major) to under-heal. The macro's item IDs are correct — this is a live Blizzard-side issue expected to be patched.
+All Rights Reserved — see [LICENSE.md](LICENSE.md).
