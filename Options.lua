@@ -199,9 +199,10 @@ local function BuildHome(parent)
     rule:SetPoint("TOP", lead, "BOTTOM", 0, -14)
     rule:SetSize(50, Brand.LINE_THICKNESS)
 
-    local body = Brand.FS(card,
-        "AutoMac builds the macros you'd otherwise rewrite on every character - interrupt, healing potion, DPS potion, cleanse - matched to your class and spec, and hands them to Blizzard's own macro editor. Open it from the minimap button or with /xam.",
-        Brand.BODY_FONT_PATH, 12, nil, 0.85, 0.85, 0.85)
+    local about = addonTable.Forever
+        and "AutoMac builds the macros you'd otherwise rewrite on every character - interrupt, healing, mana potion, bandage, cleanse - matched to your class, keeps the potion and bandage ones matched to your bags, and hands them to Blizzard's own macro editor. Open it from the minimap button or with /xam."
+        or "AutoMac builds the macros you'd otherwise rewrite on every character - interrupt, healing potion, DPS potion, cleanse - matched to your class and spec, and hands them to Blizzard's own macro editor. Open it from the minimap button or with /xam."
+    local body = Brand.FS(card, about, Brand.BODY_FONT_PATH, 12, nil, 0.85, 0.85, 0.85)
     body:SetPoint("TOP", rule, "BOTTOM", 0, -14)
     body:SetWidth(CONTENT_W - SCROLL_GUTTER - CARD_PAD * 2 - 10)
     body:SetJustifyH("CENTER")
@@ -247,10 +248,24 @@ local function BuildBuilder(parent)
     end)
 end
 
+-- WoW Forever updates the macros itself, so it gets this page instead of the
+-- level-up notice.
+local function BuildUpdating(parent)
+    local card = NewCard(parent, "Automatic Updates")
+    CardToggle(card, "Keep potion and bandage macros up to date",
+        "Switches your Healing, Mana Potion and Bandage macros to the best ones in your bags as they change, outside combat. A macro you've edited yourself is left alone.",
+        Options:Get("autoUpdateMacros", true),
+        function(checked)
+            Options:Set("autoUpdateMacros", checked)
+            if checked then addonTable.Forever.UpdateMacros() end
+        end)
+end
+
 local SECTIONS = {
     { name = "Home", build = BuildHome },
     { name = "Minimap", build = BuildMinimap },
-    { name = "Notices", build = BuildNotices },
+    addonTable.Forever and { name = "Updating", build = BuildUpdating }
+        or { name = "Notices", build = BuildNotices },
     { name = "Macro Builder", build = BuildBuilder },
 }
 
